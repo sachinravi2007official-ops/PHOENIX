@@ -134,7 +134,7 @@ $('memoryForm').onsubmit=async e=>{e.preventDefault();const content=$('memoryTex
 document.querySelectorAll('.switch').forEach(sw=>sw.onclick=async()=>{sw.classList.toggle('on');if(sw.dataset.setting==='motion')window.__phoenixMotion=sw.classList.contains('on');await persistSettings()});
 function timeInit(){messages=[];renderMessages();renderHistory()};timeInit();bootstrap();
 </script>
-<script src="/phoenix-features.js?v=20261203-query-normalizer-1"></script>
+<script src="/phoenix-features.js?v=20261203-image-gallery-1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const canvas=$('c');let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'})}catch(e){canvas.style.display='none'}

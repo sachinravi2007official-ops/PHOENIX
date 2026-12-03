@@ -44,10 +44,10 @@
 
   const pageMarkup = {
     voice: '<div class="page-head"><div><div class="kicker">HANDS-FREE ASSISTANCE</div><h2>VOICE ASSISTANT</h2><p>Speak to PHOENIX and listen to its latest response using your browser voice services.</p></div></div><div class="feature-card"><h3>VOICE INPUT</h3><p>Microphone permission is requested by your browser when you start listening. Speak naturally; PHOENIX sends the recognized words to your cloud chat.</p><div class="feature-actions"><button class="btn primary" id="voiceStart">🎙 START LISTENING</button><button class="btn" id="voiceStop">STOP</button></div><div class="feature-status" id="voiceStatus">Ready</div></div><div class="feature-card"><h3>VOICE OUTPUT</h3><p>Read responses aloud manually or enable automatic spoken replies.</p><div class="feature-actions"><button class="btn primary" id="voiceRead">🔊 READ LAST RESPONSE</button><button class="btn" id="voiceAuto">AUTO-SPEAK: OFF</button><button class="btn" id="voiceMute">STOP SPEECH</button></div></div>',
-    files: '<div class="page-head"><div><div class="kicker">MULTIMODAL WORKSPACE</div><h2>FILE ANALYSIS</h2><p>Upload documents, PDFs, images or data files and ask PHOENIX to analyze them.</p></div></div><div class="feature-card"><h3>ATTACH FILES</h3><input class="feature-file" id="phoenixFiles" type="file" multiple accept=".pdf,.txt,.csv,.json,image/png,image/jpeg,image/webp"><p class="feature-help">Up to 4 files, 4 MB each. Supported: PDF, TXT, CSV, JSON, PNG, JPEG and WEBP. Files are sent securely to the authenticated PHOENIX cloud function for this request; binary files are not retained as permanent file storage.</p><textarea class="feature-input" id="fileQuestion" placeholder="What should PHOENIX find, explain, summarize or extract from these files?"></textarea><div class="feature-actions"><button class="btn primary" id="fileAnalyze">ANALYZE FILES</button></div><div class="feature-status" id="fileStatus"></div><pre class="feature-output" id="fileOutput" hidden></pre></div>',
+    files: '<div class="page-head"><div><div class="kicker">MULTIMODAL WORKSPACE</div><h2>FILE ANALYSIS</h2><p>Upload documents, PDFs, images or data files and ask PHOENIX to analyze them.</p></div></div><div class="feature-card"><h3>ATTACH FILES</h3><input class="feature-file" id="phoenixFiles" type="file" multiple accept=".pdf,.txt,.csv,.json,image/png,image/jpeg,image/webp"><p class="feature-help">Up to 4 files, 2 MB each, 3 MB combined. Supported: PDF, TXT, CSV, JSON, PNG, JPEG and WEBP. Files are sent securely to the authenticated PHOENIX cloud function for this request; binary files are not retained as permanent file storage.</p><textarea class="feature-input" id="fileQuestion" placeholder="What should PHOENIX find, explain, summarize or extract from these files?"></textarea><div class="feature-actions"><button class="btn primary" id="fileAnalyze">ANALYZE FILES</button></div><div class="feature-status" id="fileStatus"></div><pre class="feature-output" id="fileOutput" hidden></pre></div>',
     research: '<div class="page-head"><div><div class="kicker">GROUNDED WEB RESEARCH</div><h2>RESEARCH & DEVELOPMENT</h2><p>Search the live web using the free Tavily allowance, then have PHOENIX synthesize the results with source links.</p></div></div><div class="feature-card"><h3>RESEARCH BRIEF</h3><textarea class="feature-input" id="researchPrompt" placeholder="Enter a research question, scope, date range or technical topic..."></textarea><div class="feature-actions"><button class="btn primary" id="researchRun">START WEB RESEARCH</button></div><div class="feature-status" id="researchStatus">Free plan allowance: up to 1,000 Tavily API credits per month. Search will be unavailable until the private TAVILY_API_KEY is configured.</div><pre class="feature-output" id="researchOutput" hidden></pre><div class="feature-actions"><button class="btn" id="researchDownload" hidden>DOWNLOAD REPORT</button></div></div>',
     builder: '<div class="page-head"><div><div class="kicker">APPLICATION ENGINEERING</div><h2>WEBSITE & APP BUILDER</h2><p>Describe the product and PHOENIX will generate implementation source, file structure and test steps.</p></div></div><div class="feature-card"><h3>BUILD SPECIFICATION</h3><textarea class="feature-input" id="builderPrompt" placeholder="Describe the website or app, target platform, features, visual design, data model and constraints..."></textarea><div class="feature-actions"><button class="btn primary" id="builderRun">GENERATE PROJECT</button></div><div class="feature-status" id="builderStatus"></div><pre class="feature-output" id="builderOutput" hidden></pre><div class="feature-actions"><button class="btn" id="builderDownload" hidden>DOWNLOAD SOURCE NOTES</button></div></div>',
-    studio: '<div class="page-head"><div><div class="kicker">GENERATIVE VISUAL WORKSPACE</div><h2>IMAGE STUDIO</h2><p>Create images with the open FLUX.1 Schnell model through Cloudflare Workers AI.</p></div></div><div class="feature-card"><h3>IMAGE PROMPT</h3><textarea class="feature-input" id="imagePrompt" placeholder="Describe the subject, composition, lighting, style, aspect ratio and details..."></textarea><div class="feature-actions"><button class="btn primary" id="imageGenerate">GENERATE IMAGE</button></div><div class="feature-status" id="imageStatus">Cloudflare Workers AI includes 10,000 free Neurons per day on its Free plan. Image generation requires a private Cloudflare account ID and API token configured as Supabase secrets.</div><img class="feature-image" id="imageResult" hidden alt="Generated by PHOENIX AI"><div class="feature-actions"><button class="btn" id="imageDownload" hidden>DOWNLOAD IMAGE</button></div></div>'
+    studio: '<div class="page-head"><div><div class="kicker">GENERATIVE VISUAL WORKSPACE</div><h2>IMAGE STUDIO</h2><p>Create downloadable vector illustrations (SVG) with PHOENIX's existing free-tier text model. No separate image API key or paid image service is required. This creates vector artwork, not photorealistic raster images.</p></div></div><div class="feature-card"><h3>IMAGE PROMPT</h3><textarea class="feature-input" id="imagePrompt" placeholder="Describe the subject, composition, lighting, style, aspect ratio and details..."></textarea><div class="feature-actions"><button class="btn primary" id="imageGenerate">GENERATE IMAGE</button></div><div class="feature-status" id="imageStatus">Free vector-image mode uses the already configured PHOENIX text model. It does not call a paid image-generation provider.</div><img class="feature-image" id="imageResult" hidden alt="Generated by PHOENIX AI"><div class="feature-actions"><button class="btn" id="imageDownload" hidden>DOWNLOAD IMAGE</button></div></div>'
   };
   Object.entries(pageMarkup).forEach(([id, markup]) => {
     const section = document.createElement("section");
@@ -98,7 +98,15 @@
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
       recognition.onstart = () => $("voiceStatus").textContent = "Listening…";
-      recognition.onerror = (e) => $("voiceStatus").textContent = "Microphone error: " + e.error;
+      recognition.onerror = (e) => {
+        const messages = {
+          "not-allowed": "Microphone permission is blocked. In Chrome, select the site icon beside the address bar → Site settings → Microphone → Allow, then reload PHOENIX.",
+          "service-not-allowed": "The browser speech service is blocked. Check microphone permission and browser speech-service availability.",
+          "audio-capture": "No working microphone was detected. Connect or enable a microphone.",
+          "network": "Browser speech recognition could not reach its speech service. Check your internet connection."
+        };
+        $("voiceStatus").textContent = messages[e.error] || ("Microphone error: " + e.error);
+      };
       recognition.onend = () => { if ($("voiceStatus").textContent === "Listening…") $("voiceStatus").textContent = "Stopped listening."; };
       recognition.onresult = (e) => {
         const transcript = e.results?.[0]?.[0]?.transcript || "";
@@ -143,6 +151,10 @@
     utterance.lang = navigator.language || "en-IN";
     speechSynthesis.speak(utterance);
   };
+  // The original click handler was bound before this enhancement script loaded.
+  // Rebind it so the wrapped send function (including automatic voice playback) is actually used.
+  const chatSendButton = $("send");
+  if (chatSendButton) chatSendButton.onclick = sendMessage;
 
   // Research and builder are authenticated, persisted PHOENIX chat modes.
   async function runTextMode(mode, inputId, statusId, outputId, buttonId, downloadId, filename) {
@@ -183,24 +195,35 @@
     const files = [...($("phoenixFiles").files || [])];
     const question = $("fileQuestion").value.trim() || "Analyze the attached file(s). Summarize their contents, extract important details, and explain any issues.";
     if (!files.length) { $("fileStatus").textContent = "Choose at least one file."; return; }
-    if (files.length > 4 || files.some(f => f.size > 4 * 1024 * 1024) || files.reduce((n, f) => n + f.size, 0) > 6 * 1024 * 1024) { $("fileStatus").textContent = "Choose up to four files, each no larger than 4 MB, with a combined size under 6 MB."; return; }
+    if (files.length > 4 || files.some(f => f.size > 2 * 1024 * 1024) || files.reduce((n, f) => n + f.size, 0) > 3 * 1024 * 1024) { $("fileStatus").textContent = "Choose up to four files, each no larger than 2 MB, with a combined size under 3 MB."; return; }
+    const mimeByExtension = { pdf:"application/pdf", txt:"text/plain", csv:"text/csv", json:"application/json", png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp" };
+    const normalizedFiles = files.map(file => {
+      const ext = file.name.split(".").pop().toLowerCase();
+      return { file, mimeType: file.type || mimeByExtension[ext] || "" };
+    });
     const allowed = ["application/pdf","text/plain","text/csv","application/json","image/png","image/jpeg","image/webp"];
-    if (files.some(f => !allowed.includes(f.type))) { $("fileStatus").textContent = "Unsupported type. Use PDF, TXT, CSV, JSON, PNG, JPEG or WEBP."; return; }
+    if (normalizedFiles.some(item => !allowed.includes(item.mimeType))) { $("fileStatus").textContent = "Unsupported type. Use PDF, TXT, CSV, JSON, PNG, JPEG or WEBP."; return; }
     const button = $("fileAnalyze"); setBusy(button, true, "ANALYZING…"); $("fileStatus").textContent = "Securely sending files for analysis…";
     try {
-      const attachments = await Promise.all(files.map(file => new Promise((resolve, reject) => {
+      const attachments = await Promise.all(normalizedFiles.map(({file, mimeType}) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error("Could not read " + file.name));
-        reader.onload = () => resolve({ name: file.name, mimeType: file.type, data: String(reader.result).split(",")[1] || "" });
+        reader.onload = () => resolve({ name: file.name, mimeType, data: String(reader.result).split(",")[1] || "" });
         reader.readAsDataURL(file);
       })));
       const data = await invoke("phoenix-chat", { message: question, mode: "chat", attachments });
       $("fileOutput").textContent = data.reply || "No analysis returned.";
       $("fileOutput").hidden = false;
-      $("fileStatus").textContent = "Analysis completed · saved in cloud conversation history.";
+      $("fileStatus").textContent = "Analysis completed successfully. PHOENIX returned a result.";
     } catch (e) { $("fileStatus").textContent = "Analysis failed: " + e.message; }
     finally { setBusy(button, false, "ANALYZE FILES"); }
   };
+
+  const filePicker = $("phoenixFiles");
+  if (filePicker) filePicker.addEventListener("change", () => {
+    const picked = [...(filePicker.files || [])];
+    $("fileStatus").textContent = picked.length ? "Selected " + picked.length + " file(s): " + picked.map(f => f.name).join(", ") : "No files selected.";
+  });
 
   // Image generation is isolated in its own JWT-protected Edge Function.
   $("imageGenerate").onclick = async () => {

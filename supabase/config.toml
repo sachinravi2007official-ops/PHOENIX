@@ -1,0 +1,4 @@
+project_id = "uyndcnvjsoepgrnzgqul"
+
+[functions.phoenix-agent]
+verify_jwt = true

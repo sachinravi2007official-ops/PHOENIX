@@ -197,11 +197,11 @@
     if (!files.length) { $("fileStatus").textContent = "Choose at least one file."; return; }
     if (files.length > 4 || files.some(f => f.size > 2 * 1024 * 1024) || files.reduce((n, f) => n + f.size, 0) > 3 * 1024 * 1024) { $("fileStatus").textContent = "Choose up to four files, each no larger than 2 MB, with a combined size under 3 MB."; return; }
     const mimeByExtension = { pdf:"application/pdf", txt:"text/plain", csv:"text/csv", json:"application/json", png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", webp:"image/webp" };
+    const allowed = ["application/pdf","text/plain","text/csv","application/json","image/png","image/jpeg","image/webp"];
     const normalizedFiles = files.map(file => {
       const ext = file.name.split(".").pop().toLowerCase();
-      return { file, mimeType: file.type || mimeByExtension[ext] || "" };
+      return { file, mimeType: allowed.includes(file.type) ? file.type : (mimeByExtension[ext] || file.type || "") };
     });
-    const allowed = ["application/pdf","text/plain","text/csv","application/json","image/png","image/jpeg","image/webp"];
     if (normalizedFiles.some(item => !allowed.includes(item.mimeType))) { $("fileStatus").textContent = "Unsupported type. Use PDF, TXT, CSV, JSON, PNG, JPEG or WEBP."; return; }
     const button = $("fileAnalyze"); setBusy(button, true, "ANALYZING…"); $("fileStatus").textContent = "Securely sending files for analysis…";
     try {

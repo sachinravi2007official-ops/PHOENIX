@@ -1,6 +1,6 @@
 # PHOENIX Agent Core smoke-test plan
 
-Run these after the branch preview is available and the user signs in with Google:
+Before preview testing, add the exact branch preview origin https://phoenix-ai-git-jarvis-agent-ba87f6-sachinravi2007official-1916.vercel.app/ to Supabase Authentication → URL Configuration → Redirect URLs. The frontend now redirects to window.location.origin, so production continues using its production domain and the preview returns to its own origin. Then run these tests after signing in with Google:
 
 1. Basic chat: "Explain what a black hole is." Expect a saved user + assistant pair.
 2. Calculator: "Calculate (125 * 8) / 4." Expect 250 and calculate in tool metadata.

@@ -155,7 +155,7 @@ Deno.serve(async (req:Request)=>{
   const {data:history,error:historyError}=await sb.from("messages").select("role,content").eq("conversation_id",conversationId).eq("user_id",uid).order("created_at",{ascending:false}).limit(24);
   if(historyError) return json({error:"HISTORY_LOAD_FAILED"},500);
   const contents:any[]=(history||[]).reverse().map((m:any)=>({role:m.role==="assistant"?"model":"user",parts:[{text:String(m.content).slice(0,12000)}]}));
-  const modelList=[...new Set([Deno.env.get("GEMINI_MODEL")||"gemini-3.8-flash",Deno.env.get("GEMINI_FALLBACK_MODEL")||"gemini-3.7-flash","gemini-3.1-flash-lite"])];
+  const modelList=[...new Set([Deno.env.get("GEMINI_MODEL")||"gemini-3.8-flash","gemini-3.6-flash","gemini-3.1-flash-lite"])];
   let model=modelList[0], result:any=null;
   for(const candidate of modelList){
     try{

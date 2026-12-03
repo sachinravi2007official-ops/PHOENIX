@@ -41,6 +41,10 @@ Phase 1 intentionally does not expose computer control, shell execution, file-sy
 4. Secure Android and Windows wrappers with voice continuity.
 5. Optional desktop companion for user-approved local actions; never run arbitrary model-generated shell commands.
 
+## Preview authentication note
+
+The OAuth redirect now follows `window.location.origin` so the same build works on production and Vercel previews. Supabase Auth must explicitly allow the exact preview URL in its Redirect URLs list before preview Google sign-in can return to the preview. The production URL remains the existing `https://phoenix-ai-black.vercel.app/` origin.
+
 ## Verification
 
 - Source code syntax-transpiled successfully before deployment.

@@ -9,6 +9,7 @@
     .feature-toolbar{display:flex;gap:8px;overflow-x:auto;padding:8px 20px 12px;scrollbar-width:thin}
     .feature-tool{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(123,195,255,.2);border-radius:12px;background:linear-gradient(135deg,rgba(31,64,105,.42),rgba(35,38,82,.3));color:#ccecff;cursor:pointer;font:11px Inter;transition:.2s}
     .feature-tool span{font-size:15px}
+    .composer-image{flex:none;height:42px;padding:0 12px;border:1px solid rgba(126,197,255,.28);border-radius:12px;background:rgba(31,64,105,.28);color:#ccecff;cursor:pointer;font-size:10px;letter-spacing:.4px}.composer-image:hover{border-color:rgba(126,232,255,.6);background:rgba(47,129,225,.28)}
     .composer-image{flex:none;padding:0 12px;height:42px;border:1px solid rgba(126,197,255,.28);border-radius:12px;background:rgba(31,64,105,.28);color:#ccecff;cursor:pointer;font-size:10px;letter-spacing:.4px}.composer-image:hover{border-color:rgba(126,232,255,.6);background:rgba(47,129,225,.28)}
     .feature-tool:hover,.feature-tool[aria-pressed="true"]{border-color:rgba(126,232,255,.55);background:linear-gradient(120deg,rgba(47,129,225,.35),rgba(128,93,213,.28));box-shadow:0 0 18px rgba(58,156,255,.13)}
     .feature-panel{flex:none;max-height:38vh;overflow:auto;margin:0 20px 10px;border:1px solid rgba(126,197,255,.16);border-radius:17px;background:rgba(5,14,31,.86);backdrop-filter:blur(18px)}

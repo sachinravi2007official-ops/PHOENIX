@@ -43,7 +43,7 @@
   });
 
   const pageMarkup = {
-    voice: '<div class="page-head"><div><div class="kicker">HANDS-FREE ASSISTANCE</div><h2>VOICE ASSISTANT</h2><p>Speak to PHOENIX and listen to its latest response using your browser voice services.</p></div></div><div class="feature-card"><h3>VOICE INPUT</h3><p>Microphone permission is requested by your browser when you start listening.</p><div class="feature-actions"><button class="btn primary" id="voiceStart">🎙 START LISTENING</button><button class="btn" id="voiceStop">STOP</button></div><div class="feature-status" id="voiceStatus">Ready</div></div><div class="feature-card"><h3>VOICE OUTPUT</h3><p>Read the latest PHOENIX chat response aloud.</p><div class="feature-actions"><button class="btn primary" id="voiceRead">🔊 READ LAST RESPONSE</button><button class="btn" id="voiceMute">STOP SPEECH</button></div></div>',
+    voice: '<div class="page-head"><div><div class="kicker">HANDS-FREE ASSISTANCE</div><h2>VOICE ASSISTANT</h2><p>Speak to PHOENIX and listen to its latest response using your browser voice services.</p></div></div><div class="feature-card"><h3>VOICE INPUT</h3><p>Microphone permission is requested by your browser when you start listening. Speak naturally; PHOENIX sends the recognized words to your cloud chat.</p><div class="feature-actions"><button class="btn primary" id="voiceStart">🎙 START LISTENING</button><button class="btn" id="voiceStop">STOP</button></div><div class="feature-status" id="voiceStatus">Ready</div></div><div class="feature-card"><h3>VOICE OUTPUT</h3><p>Read responses aloud manually or enable automatic spoken replies.</p><div class="feature-actions"><button class="btn primary" id="voiceRead">🔊 READ LAST RESPONSE</button><button class="btn" id="voiceAuto">AUTO-SPEAK: OFF</button><button class="btn" id="voiceMute">STOP SPEECH</button></div></div>',
     files: '<div class="page-head"><div><div class="kicker">MULTIMODAL WORKSPACE</div><h2>FILE ANALYSIS</h2><p>Upload documents, PDFs, images or data files and ask PHOENIX to analyze them.</p></div></div><div class="feature-card"><h3>ATTACH FILES</h3><input class="feature-file" id="phoenixFiles" type="file" multiple accept=".pdf,.txt,.csv,.json,image/png,image/jpeg,image/webp"><p class="feature-help">Up to 4 files, 4 MB each. Supported: PDF, TXT, CSV, JSON, PNG, JPEG and WEBP. Files are sent securely to the authenticated PHOENIX cloud function for this request; binary files are not retained as permanent file storage.</p><textarea class="feature-input" id="fileQuestion" placeholder="What should PHOENIX find, explain, summarize or extract from these files?"></textarea><div class="feature-actions"><button class="btn primary" id="fileAnalyze">ANALYZE FILES</button></div><div class="feature-status" id="fileStatus"></div><pre class="feature-output" id="fileOutput" hidden></pre></div>',
     research: '<div class="page-head"><div><div class="kicker">GROUNDED WEB RESEARCH</div><h2>RESEARCH & DEVELOPMENT</h2><p>Search the live web using the free Tavily allowance, then have PHOENIX synthesize the results with source links.</p></div></div><div class="feature-card"><h3>RESEARCH BRIEF</h3><textarea class="feature-input" id="researchPrompt" placeholder="Enter a research question, scope, date range or technical topic..."></textarea><div class="feature-actions"><button class="btn primary" id="researchRun">START WEB RESEARCH</button></div><div class="feature-status" id="researchStatus">Free plan allowance: up to 1,000 Tavily API credits per month. Search will be unavailable until the private TAVILY_API_KEY is configured.</div><pre class="feature-output" id="researchOutput" hidden></pre><div class="feature-actions"><button class="btn" id="researchDownload" hidden>DOWNLOAD REPORT</button></div></div>',
     builder: '<div class="page-head"><div><div class="kicker">APPLICATION ENGINEERING</div><h2>WEBSITE & APP BUILDER</h2><p>Describe the product and PHOENIX will generate implementation source, file structure and test steps.</p></div></div><div class="feature-card"><h3>BUILD SPECIFICATION</h3><textarea class="feature-input" id="builderPrompt" placeholder="Describe the website or app, target platform, features, visual design, data model and constraints..."></textarea><div class="feature-actions"><button class="btn primary" id="builderRun">GENERATE PROJECT</button></div><div class="feature-status" id="builderStatus"></div><pre class="feature-output" id="builderOutput" hidden></pre><div class="feature-actions"><button class="btn" id="builderDownload" hidden>DOWNLOAD SOURCE NOTES</button></div></div>',
@@ -126,6 +126,23 @@
     $("voiceStatus").textContent = "Reading the latest response.";
   };
   if ($("voiceMute")) $("voiceMute").onclick = () => { speechSynthesis?.cancel(); $("voiceStatus").textContent = "Speech stopped."; };
+  let autoSpeak = false;
+  if ($("voiceAuto")) $("voiceAuto").onclick = () => {
+    autoSpeak = !autoSpeak;
+    $("voiceAuto").textContent = "AUTO-SPEAK: " + (autoSpeak ? "ON" : "OFF");
+    $("voiceStatus").textContent = autoSpeak ? "Automatic spoken replies enabled." : "Automatic spoken replies disabled.";
+  };
+  const originalSendMessage = sendMessage;
+  sendMessage = async function () {
+    await originalSendMessage();
+    if (!autoSpeak || !("speechSynthesis" in window)) return;
+    const latest = [...messages].reverse().find(item => item.role === "assistant" && !item.error);
+    if (!latest?.content) return;
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(latest.content);
+    utterance.lang = navigator.language || "en-IN";
+    speechSynthesis.speak(utterance);
+  };
 
   // Research and builder are authenticated, persisted PHOENIX chat modes.
   async function runTextMode(mode, inputId, statusId, outputId, buttonId, downloadId, filename) {

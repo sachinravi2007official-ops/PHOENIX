@@ -1,13 +1,18 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const side = document.querySelector(".side");
   const main = document.querySelector(".main");
-  if (!side || !main) { console.error("PHOENIX feature loader: workspace containers are missing."); return; }
+  if (!main) { console.error("PHOENIX feature loader: main workspace is missing."); return; }
 
   const style = document.createElement("style");
   style.textContent = `
-    .feature-page{width:min(100%,1080px);height:100%;margin:auto;padding:24px 28px;overflow:auto}
+    .feature-toolbar{display:flex;gap:8px;overflow-x:auto;padding:8px 20px 12px;scrollbar-width:thin}
+    .feature-tool{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(123,195,255,.2);border-radius:12px;background:linear-gradient(135deg,rgba(31,64,105,.42),rgba(35,38,82,.3));color:#ccecff;cursor:pointer;font:11px Inter;transition:.2s}
+    .feature-tool span{font-size:15px}
+    .feature-tool:hover,.feature-tool[aria-pressed="true"]{border-color:rgba(126,232,255,.55);background:linear-gradient(120deg,rgba(47,129,225,.35),rgba(128,93,213,.28));box-shadow:0 0 18px rgba(58,156,255,.13)}
+    .feature-panel{flex:none;max-height:38vh;overflow:auto;margin:0 20px 10px;border:1px solid rgba(126,197,255,.16);border-radius:17px;background:rgba(5,14,31,.86);backdrop-filter:blur(18px)}
+    .feature-panel[hidden]{display:none}
+    .feature-page{width:100%;margin:auto;padding:12px 16px;overflow:visible}
     .feature-card{padding:20px;border:1px solid rgba(138,194,255,.16);border-radius:18px;background:rgba(8,20,42,.55);margin-top:16px}
     .feature-card h3{margin:0 0 10px;color:#bfeaff;font:600 12px Orbitron;letter-spacing:1.5px}
     .feature-card p,.feature-help{color:#8ca4c4;font-size:12px;line-height:1.6}
@@ -17,30 +22,29 @@
     .feature-status{min-height:20px;margin-top:10px;color:#8ce9ff;font-size:11px}
     .feature-image{display:block;max-width:100%;max-height:55vh;object-fit:contain;border-radius:14px;margin-top:16px;border:1px solid rgba(126,197,255,.2)}
     .feature-file{display:block;width:100%;padding:14px;border:1px dashed rgba(126,197,255,.3);border-radius:12px;background:rgba(2,10,24,.4);color:#bcd6f1}
-    .feature-nav{margin-top:2px}
     .feature-disabled{opacity:.7;border-color:rgba(255,190,120,.25)}
-    @media(max-width:800px){.feature-page{padding:18px 14px}}
+    @media(max-width:800px){.feature-toolbar{padding:7px 12px 10px}.feature-panel{margin:0 10px 8px;max-height:42vh}.feature-page{padding:10px 12px}.feature-card{padding:14px}}
   `;
   document.head.appendChild(style);
 
   const featureDefs = [
-    ["voice", "🎙", "VOICE"],
-    ["files", "▤", "FILES"],
-    ["research", "⌕", "RESEARCH"],
-    ["builder", "⌘", "BUILDER"],
-    ["studio", "✧", "IMAGE STUDIO"]
+    ["voice", "🎙️", "Voice"],
+    ["files", "📁", "Files"],
+    ["research", "🔎", "Research"],
+    ["builder", "🛠️", "Builder"],
+    ["studio", "✨", "Image Studio"]
   ];
-  document.querySelectorAll(".nav[data-page]").forEach(n => n.addEventListener("click", () => document.querySelectorAll(".feature-nav").forEach(x => x.classList.remove("active"))));
-  const sideBottom = side.querySelector(".sidebottom");
-  featureDefs.forEach(([id, icon, label]) => {
-    const b = document.createElement("button");
-    b.className = "nav feature-nav";
-    b.dataset.featurePage = id;
-    b.innerHTML = '<span class="ico"></span>' + label;
-    b.querySelector(".ico").textContent = icon;
-    side.insertBefore(b, sideBottom);
-    b.addEventListener("click", () => openPage(id));
-  });
+  const chatLayout = document.querySelector("#page-chat .chat-layout");
+  const chatTop = chatLayout?.querySelector(".chat-top");
+  if (!chatLayout || !chatTop) { console.error("PHOENIX feature loader: AI Chat workspace is missing."); return; }
+
+  const toolbar = document.createElement("div");
+  toolbar.className = "feature-toolbar";
+  toolbar.setAttribute("aria-label", "PHOENIX AI Chat tools");
+  toolbar.innerHTML = featureDefs.map(([id, icon, label]) =>
+    '<button type="button" class="feature-tool" data-tool="' + id + '" aria-pressed="false"><span>' + icon + '</span><b>' + label + '</b></button>'
+  ).join("");
+  chatTop.insertAdjacentElement("afterend", toolbar);
 
   const pageMarkup = {
     voice: '<div class="page-head"><div><div class="kicker">HANDS-FREE ASSISTANCE</div><h2>VOICE ASSISTANT</h2><p>Speak to PHOENIX and listen to its latest response using your browser voice services.</p></div></div><div class="feature-card"><h3>VOICE INPUT</h3><p>Microphone permission is requested by your browser when you start listening. Speak naturally; PHOENIX sends the recognized words to your cloud chat.</p><div class="feature-actions"><button class="btn primary" id="voiceStart">🎙 START LISTENING</button><button class="btn" id="voiceStop">STOP</button></div><div class="feature-status" id="voiceStatus">Ready</div></div><div class="feature-card"><h3>VOICE OUTPUT</h3><p>Read responses aloud manually or enable automatic spoken replies.</p><div class="feature-actions"><button class="btn primary" id="voiceRead">🔊 READ LAST RESPONSE</button><button class="btn" id="voiceAuto">AUTO-SPEAK: OFF</button><button class="btn" id="voiceMute">STOP SPEECH</button></div></div>',
@@ -50,17 +54,29 @@
     studio: '<div class="page-head"><div><div class="kicker">GENERATIVE VISUAL WORKSPACE</div><h2>IMAGE STUDIO</h2><p>Create downloadable vector illustrations (SVG) with PHOENIX's existing free-tier text model. No separate image API key or paid image service is required. This creates vector artwork, not photorealistic raster images.</p></div></div><div class="feature-card"><h3>IMAGE PROMPT</h3><textarea class="feature-input" id="imagePrompt" placeholder="Describe the subject, composition, lighting, style, aspect ratio and details..."></textarea><div class="feature-actions"><button class="btn primary" id="imageGenerate">GENERATE IMAGE</button></div><div class="feature-status" id="imageStatus">Free vector-image mode uses the already configured PHOENIX text model. It does not call a paid image-generation provider.</div><img class="feature-image" id="imageResult" hidden alt="Generated by PHOENIX AI"><div class="feature-actions"><button class="btn" id="imageDownload" hidden>DOWNLOAD IMAGE</button></div></div>'
   };
   Object.entries(pageMarkup).forEach(([id, markup]) => {
-    const section = document.createElement("section");
-    section.id = "page-" + id;
-    section.className = "view";
-    section.innerHTML = '<div class="feature-page">' + markup + '</div>';
-    main.appendChild(section);
+    const panel = document.createElement("div");
+    panel.id = "tool-panel-" + id;
+    panel.className = "feature-panel";
+    panel.hidden = true;
+    panel.innerHTML = '<div class="feature-page">' + markup + '</div>';
+    toolbar.insertAdjacentElement("afterend", panel);
   });
 
-  function openPage(id) {
-    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "page-" + id));
-    document.querySelectorAll(".nav").forEach(n => n.classList.toggle("active", n.dataset.featurePage === id));
+  function openTool(id) {
+    const target = $("tool-panel-" + id);
+    const wasOpen = target && !target.hidden;
+    document.querySelectorAll(".feature-panel").forEach(panel => { panel.hidden = true; });
+    toolbar.querySelectorAll(".feature-tool").forEach(button => button.setAttribute("aria-pressed", "false"));
+    if (!wasOpen && target) {
+      target.hidden = false;
+      const button = toolbar.querySelector('[data-tool="' + id + '"]');
+      if (button) button.setAttribute("aria-pressed", "true");
+      target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }
+  toolbar.querySelectorAll(".feature-tool").forEach(button => {
+    button.addEventListener("click", () => openTool(button.dataset.tool));
+  });
   const toast = (message) => {
     const t = document.getElementById("toast");
     if (t) { t.textContent = message; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3200); }

@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   const side = document.querySelector(".side");
   const main = document.querySelector(".main");
-  if (!side || !main || typeof sb === "undefined") return;
+  if (!side || !main) { console.error("PHOENIX feature loader: workspace containers are missing."); return; }
 
   const style = document.createElement("style");
   style.textContent = `
@@ -66,6 +66,7 @@
     if (t) { t.textContent = message; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3200); }
   };
   async function invoke(fn, body) {
+    if (typeof sb === "undefined" || !sb?.functions) throw new Error("PHOENIX Cloud is not initialized. Refresh the page and sign in again.");
     const { data, error } = await sb.functions.invoke(fn, { body });
     if (error) {
       let message = error.message || "Cloud request failed";

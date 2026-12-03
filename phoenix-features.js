@@ -78,6 +78,24 @@
   toolbar.querySelectorAll(".feature-tool").forEach(button => {
     button.addEventListener("click", () => openTool(button.dataset.tool));
   });
+  // Image generation is launched from the AI Chat composer, without navigating away.
+  const composer = document.querySelector("#page-chat .composer");
+  if (composer && !document.getElementById("composerImage")) {
+    const imageButton = document.createElement("button");
+    imageButton.type = "button";
+    imageButton.id = "composerImage";
+    imageButton.className = "composer-image";
+    imageButton.textContent = "✧ IMAGE";
+    imageButton.setAttribute("aria-label", "Open image generation in AI Chat");
+    imageButton.title = "Generate an image without leaving AI Chat";
+    imageButton.addEventListener("click", () => {
+      openTool("studio");
+      const promptField = document.getElementById("imagePrompt");
+      if (promptField) promptField.focus({ preventScroll: true });
+    });
+    const sendButton = composer.querySelector("#send");
+    if (sendButton) composer.insertBefore(imageButton, sendButton);
+  }
   const toast = (message) => {
     const t = document.getElementById("toast");
     if (t) { t.textContent = message; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3200); }

@@ -30,6 +30,7 @@
     ["builder", "⌘", "BUILDER"],
     ["studio", "✧", "IMAGE STUDIO"]
   ];
+  document.querySelectorAll(".nav[data-page]").forEach(n => n.addEventListener("click", () => document.querySelectorAll(".feature-nav").forEach(x => x.classList.remove("active"))));
   const sideBottom = side.querySelector(".sidebottom");
   featureDefs.forEach(([id, icon, label]) => {
     const b = document.createElement("button");
@@ -150,7 +151,7 @@
     const files = [...($("phoenixFiles").files || [])];
     const question = $("fileQuestion").value.trim() || "Analyze the attached file(s). Summarize their contents, extract important details, and explain any issues.";
     if (!files.length) { $("fileStatus").textContent = "Choose at least one file."; return; }
-    if (files.length > 4 || files.some(f => f.size > 4 * 1024 * 1024)) { $("fileStatus").textContent = "Choose up to four files, each no larger than 4 MB."; return; }
+    if (files.length > 4 || files.some(f => f.size > 4 * 1024 * 1024) || files.reduce((n, f) => n + f.size, 0) > 6 * 1024 * 1024) { $("fileStatus").textContent = "Choose up to four files, each no larger than 4 MB, with a combined size under 6 MB."; return; }
     const allowed = ["application/pdf","text/plain","text/csv","application/json","image/png","image/jpeg","image/webp"];
     if (files.some(f => !allowed.includes(f.type))) { $("fileStatus").textContent = "Unsupported type. Use PDF, TXT, CSV, JSON, PNG, JPEG or WEBP."; return; }
     const button = $("fileAnalyze"); setBusy(button, true, "ANALYZING…"); $("fileStatus").textContent = "Securely sending files for analysis…";

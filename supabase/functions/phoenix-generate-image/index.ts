@@ -74,26 +74,13 @@ Deno.serve(async (req: Request) => {
     }, 503, origin);
   }
 
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { count, error: countError } = await supabase
-    .from("phoenix_image_generation_usage")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", authData.user.id)
-    .gte("created_at", since);
-  if (countError) {
-    console.error("PHOENIX_IMAGE_USAGE_CHECK_FAILED", countError.message);
+  const { data: reserved, error: reserveError } = await supabase.rpc("reserve_phoenix_image_generation");
+  if (reserveError) {
+    console.error("PHOENIX_IMAGE_USAGE_RESERVATION_FAILED", reserveError.message);
     return json({ error: "USAGE_CHECK_FAILED", message: "Could not verify your image-generation limit. Please retry." }, 503, origin);
   }
-  if ((count || 0) >= 5) {
+  if (reserved !== true) {
     return json({ error: "DAILY_LIMIT_REACHED", message: "You have reached the PHOENIX limit of 5 generated images in 24 hours. Try again later." }, 429, origin);
-  }
-
-  const { error: usageError } = await supabase.from("phoenix_image_generation_usage").insert({
-    user_id: authData.user.id
-  });
-  if (usageError) {
-    console.error("PHOENIX_IMAGE_USAGE_RECORD_FAILED", usageError.message);
-    return json({ error: "USAGE_RECORD_FAILED", message: "Could not reserve an image-generation request. Please retry." }, 503, origin);
   }
 
   let providerResponse: Response;

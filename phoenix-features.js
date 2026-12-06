@@ -7,6 +7,9 @@ css.textContent=".phoenix-chat-status{padding:0 20px 8px;color:#8edfff;font:10px
 document.head.appendChild(css);
 const runtime=document.createElement("div");runtime.hidden=true;runtime.innerHTML='<input id="phoenixPromptFiles" type="file" multiple accept=".pdf,.txt,.csv,.json,image/png,image/jpeg,image/webp">';chat.appendChild(runtime);
 const fileInput=$("phoenixPromptFiles"), status=document.createElement("div"), attachment=document.createElement("div"), box=$("messages");
+fileInput.accept=".pdf,.txt,.csv,.json,.xlsx,.xls,image/png,image/jpeg,image/webp";
+const visibleAttachButton=$("pickFile");
+if(visibleAttachButton){visibleAttachButton.title="Attach PDF, Excel, CSV, text, JSON or image files";visibleAttachButton.setAttribute("aria-label","Attach a file");visibleAttachButton.onclick=()=>fileInput.click();}
 status.className="phoenix-chat-status";status.setAttribute("role","status");box.insertAdjacentElement("afterend",status);
 attachment.className="phoenix-chat-attachment";attachment.hidden=true;status.insertAdjacentElement("beforebegin",attachment);
 let pendingFiles=[],recognition=null,autoSpeak=false,pendingFilePrompt="";

@@ -53,7 +53,7 @@
 <aside class="side glass"><div class="sectionlabel">WORKSPACE</div><button class="nav active" data-page="home"><span class="ico">◉</span>HOME</button><button class="nav" data-page="chat"><span class="ico">⌘</span>AI CHAT</button><button class="nav" data-page="settings"><span class="ico">⚙</span>SETTINGS</button><button class="nav" data-page="history"><span class="ico">◈</span>HISTORY</button><button class="nav" data-page="memory"><span class="ico">✧</span>MEMORY</button><div class="sidebottom"><div class="corestatus">SYSTEM STATUS</div><div class="statusline"><span>Neural core</span><span>STABLE</span></div><div class="bar"><i></i></div><div class="statusline"><span>Render engine</span><span>LIVE</span></div></div></aside>
 <main class="main">
 <section id="page-home" class="view active home"><div class="hero"><div class="eyebrow">SINGULARITY INTERFACE</div><h1>EVENT HORIZON</h1><p>RELATIVISTIC BLACK-HOLE SIMULATION</p></div><div class="corelabel"><strong>PHOENIX CORE</strong><small>GRAVITATIONAL FIELD ACTIVE</small></div><div class="telemetry glass"><div class="infotitle">LIVE TELEMETRY</div><div class="metric"><label>MODEL</label><b>SCHWARZSCHILD</b></div><div class="metric"><label>LIGHT RAY STEPS</label><b id="raymetric">105 <em>STEPS</em></b></div><div class="metric"><label>DISK MOTION</label><b id="speedmetric">×1.0 <em>RATE</em></b></div><div class="metric"><label>FIELD STATUS</label><b id="statusmetric">ACTIVE</b></div></div><div class="hint">DRAG TO ROTATE · PINCH / SCROLL TO ZOOM · DOUBLE-TAP TO RESET</div><div class="controls glass"><button class="btn primary" id="toggle">Ⅱ PAUSE</button><button class="btn" id="speed">SPEED ×1</button><button class="btn" id="openphysics">PHYSICS</button></div><div class="bottomleft">PHOENIX RESEARCH DIVISION · RELATIVISTIC RENDER</div></section>
-<section id="page-chat" class="view"><div class="chat-layout"><div class="chat-top"><div class="agent"><div class="agent-orb">✦</div><div><strong>PHOENIX AI</strong><span>CLOUD MEMORY · SYNCED</span></div></div><div class="chat-actions"><button class="icon-btn" id="searchImages" type="button">⌕ SEARCH IMAGES</button><button class="icon-btn" id="generateImage" type="button">✦ CREATE IMAGE</button><button class="icon-btn" id="newChat">＋ NEW CHAT</button><button class="icon-btn" id="clearChat">CLEAR</button></div></div><div class="messages" id="messages"><div class="welcome" id="welcome"><div class="phoenix-symbol">✦</div><h2>HELLO, I AM PHOENIX</h2><p>Your personal AI agent. Ready when you are.</p><div class="suggestions"><button class="suggestion">Explain the event horizon</button><button class="suggestion">Help me plan my day</button><button class="suggestion">Summarize a concept</button></div></div></div><div class="file-chip" id="fileChip"><span>📎</span><span id="fileName"></span><button type="button" id="removeFile" aria-label="Remove attachment">×</button></div><div class="voice-status" id="voiceStatus" role="status" aria-live="polite">VOICE SYSTEM READY</div><div class="composer glass"><input id="fileAttach" type="file" accept=".xlsx,.xls,.csv,.txt,.md,.json,.log,.js,.py,.html,.css,.xml,.yaml,.yml,.sql,.ts,.tsx,.jsx,.java,.c,.cpp,.h" hidden><button class="file-attach" id="pickFile" type="button" aria-label="Attach a file" title="Attach Excel, CSV, text or code files">＋</button><button class="voice-btn" id="voiceMic" type="button" aria-label="Speak to PHOENIX" title="Tap to speak">🎙</button><button class="voice-btn" id="voiceHandsfree" type="button" aria-label="Toggle hands-free wake mode" title="Hands-free mode listens for Hey Phoenix">WAKE OFF</button><select class="voice-language" id="voiceLanguage" aria-label="Voice language"><option value="en-IN">EN</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिंदी</option></select><textarea id="prompt" rows="1" placeholder="Message PHOENIX... (Remember: text = save across chats)" aria-label="Message PHOENIX"></textarea><div class="composer-note">ENTER TO SEND<br>SHIFT + ENTER FOR NEW LINE</div><button class="voice-btn" id="voiceSpeaker" type="button" aria-label="Toggle spoken replies" title="Toggle PHOENIX spoken replies">🔊</button><button class="send" id="send" aria-label="Send message">↑</button></div></div></section>
+<section id="page-chat" class="view"><div class="chat-layout"><div class="chat-top"><div class="agent"><div class="agent-orb">✦</div><div><strong>PHOENIX AI</strong><span>CLOUD MEMORY · SYNCED</span></div></div><div class="chat-actions"><button class="icon-btn" id="searchImages" type="button">⌕ SEARCH IMAGES</button><button class="icon-btn" id="generateImage" type="button">✦ CREATE IMAGE</button><button class="icon-btn" id="newChat">＋ NEW CHAT</button><button class="icon-btn" id="clearChat">CLEAR</button></div></div><div class="messages" id="messages"><div class="welcome" id="welcome"><div class="phoenix-symbol">✦</div><h2>HELLO, I AM PHOENIX</h2><p>Your personal AI agent. Ready when you are.</p><div class="suggestions"><button class="suggestion">Explain the event horizon</button><button class="suggestion">Help me plan my day</button><button class="suggestion">Summarize a concept</button></div></div></div><div class="file-chip" id="fileChip"><span>📎</span><span id="fileName"></span><button type="button" id="removeFile" aria-label="Remove attachment">×</button></div><div class="voice-status" id="voiceStatus" role="status" aria-live="polite">VOICE SYSTEM READY</div><div class="composer glass"><input id="fileAttach" type="file" accept=".xlsx,.xls,.csv,.txt,.md,.json,.log,.js,.py,.html,.css,.xml,.yaml,.yml,.sql,.ts,.tsx,.jsx,.java,.c,.cpp,.h" hidden><button class="file-attach" id="pickFile" type="button" aria-label="Attach a file" title="Attach Excel, CSV, text or code files">＋</button><button class="voice-btn" id="voiceMic" type="button" aria-label="Speak to PHOENIX" title="Tap to speak">🎙</button><button class="voice-btn" id="voiceHandsfree" type="button" aria-label="Toggle hands-free wake mode" title="Hands-free mode listens for Hey Phoenix">WAKE OFF</button><select class="voice-language" id="voiceLanguage" aria-label="Voice language"><option value="en-IN">EN</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिंदी</option></select><textarea id="prompt" rows="1" placeholder="Message PHOENIX... (Remember: text = save across chats)" aria-label="Message PHOENIX"></textarea><div class="composer-note">ENTER TO SEND<br>SHIFT + ENTER FOR NEW LINE</div><button class="voice-btn" id="voiceSpeaker" type="button" aria-label="Toggle spoken replies" title="Toggle Inworld TTS spoken replies · Hades voice">🔊</button><button class="send" id="send" aria-label="Send message">↑</button></div></div></section>
 <section id="page-settings" class="view"><div class="panel-page"><div class="page-head"><div><div class="kicker">SYSTEM CONFIGURATION</div><h2>SETTINGS</h2><p>Manage your PHOENIX identity and synchronized workspace preferences.</p></div></div><div class="settings-grid"><div class="setting-card"><h3>INTERFACE</h3><div class="setting-row"><span>Glass intensity</span><button class="switch on" data-setting="glass"></button></div><div class="setting-row"><span>Ambient motion</span><button class="switch on" data-setting="motion"></button></div><div class="setting-row"><span>Sound cues</span><button class="switch" data-setting="sound"></button></div></div><div class="setting-card"><h3>CONNECTION</h3><p>All platforms use the same authenticated PHOENIX cloud backend.</p><div class="setting-row"><span>Identity</span><span style="color:var(--good);font:10px 'DM Mono'">GOOGLE / EMAIL</span></div><div class="setting-row"><span>Cloud sync</span><span style="color:#9ab2cd;font:10px 'DM Mono'">REAL-TIME READY</span></div></div></div></div></section>
 <section id="page-history" class="view"><div class="panel-page"><div class="page-head"><div><div class="kicker">MEMORY VAULT</div><h2>HISTORY</h2><p>Your conversations are stored securely in PHOENIX Cloud and available on every signed-in platform.</p></div><button class="btn" id="clearHistory">CLEAR HISTORY</button></div><div class="history-grid" id="historyGrid"></div></div></section>
 <section id="page-memory" class="view"><div class="panel-page"><div class="page-head"><div><div class="kicker">PERSONAL KNOWLEDGE VAULT</div><h2>MEMORY</h2><p>Permanent private memories sync across your website, Android APK and Windows application. In any chat, write “Remember: ...” or “Save this: ...” to store text for future chats. PHOENIX also saves supported stable preferences, goals and project facts. Memories stay until you delete them.</p></div></div><form class="memory-form" id="memoryForm"><input id="memoryText" maxlength="10000" placeholder="Example: Remember: I prefer step-by-step instructions..." required><select id="memoryCategory"><option value="general">General</option><option value="preference">Preference</option><option value="project">Project</option><option value="goal">Goal</option><option value="person">Person</option></select><button class="btn primary" type="submit">SAVE MEMORY</button></form><div class="memory-list" id="memoryList"><div class="empty-state">Loading cloud memories...</div></div></div></section>
@@ -226,27 +226,84 @@ if(renderer){const VERT='void main(){gl_Position=vec4(position.xy,0.,1.);}';cons
   r.onend=()=>{if(!oneShotDone)status('VOICE INPUT STOPPED')};
   try{r.start()}catch(e){recognizer=null;status('MICROPHONE COULD NOT START');update()}
  }
- function speak(text){
-  if(!replyAudio||!text||!('speechSynthesis' in window)){voiceProcessing=false;if(handsFree)startHandsFreeRecognition();return}
-  const lang=$v('voiceLanguage').value;
-  const voices=speechSynthesis.getVoices();
-  const voice=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.split('-')[0].toLowerCase()));
-  if(lang==='ta-IN'&&!voice){voiceProcessing=false;status('TAMIL VOICE NOT INSTALLED · ENABLE TAMIL IN ANDROID TEXT-TO-SPEECH SETTINGS');if(handsFree)startHandsFreeRecognition();return}
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).slice(0,12000));u.lang=lang;if(voice)u.voice=voice;u.rate=lang==='ta-IN'?0.9:1.02;u.pitch=1;u.volume=1;
-  u.onstart=()=>{speaking=true;status('PHOENIX IS SPEAKING · '+(lang==='ta-IN'?'TAMIL':'VOICE'))};
-  u.onend=()=>{speaking=false;voiceProcessing=false;status(handsFree?'HANDS-FREE ACTIVE · SAY “HEY PHOENIX”':'VOICE SYSTEM READY');if(handsFree)startHandsFreeRecognition()};
-  u.onerror=e=>{speaking=false;voiceProcessing=false;status('VOICE PLAYBACK ERROR · '+(e.error||'CHECK DEVICE TTS VOICE'));if(handsFree)startHandsFreeRecognition()};
-  speaking=true;speechSynthesis.speak(u);
+ let ttsAbortController=null,ttsAudio=null,ttsObjectUrl=null,ttsMediaSource=null;
+ function stopInworldSpeech(){
+  if(ttsAbortController){try{ttsAbortController.abort()}catch(e){}ttsAbortController=null}
+  if(ttsAudio){try{ttsAudio.pause();ttsAudio.removeAttribute('src');ttsAudio.load();ttsAudio.remove()}catch(e){}ttsAudio=null}
+  if(ttsObjectUrl){try{URL.revokeObjectURL(ttsObjectUrl)}catch(e){}ttsObjectUrl=null}
+  ttsMediaSource=null;speaking=false;
+ }
+ async function speak(text){
+  if(!replyAudio||!text){voiceProcessing=false;if(handsFree)startHandsFreeRecognition();return}
+  stopInworldSpeech();
+  const controller=new AbortController();ttsAbortController=controller;
+  const audio=document.createElement('audio');audio.preload='auto';audio.playsInline=true;audio.style.display='none';audio.setAttribute('aria-label','PHOENIX Inworld voice reply');$v('voiceStatus').appendChild(audio);ttsAudio=audio;
+  let mediaSource=null,sourceBuffer=null,queue=[],streamFinished=false,playStarted=false,fallbackChunks=[];
+  const finishVoice=()=>{speaking=false;voiceProcessing=false;ttsAbortController=null;status(handsFree?'HANDS-FREE ACTIVE · SAY “HEY PHOENIX”':'INWORLD VOICE READY');if(handsFree)startHandsFreeRecognition()};
+  audio.onended=finishVoice;
+  audio.onerror=()=>{if(!controller.signal.aborted){speaking=false;voiceProcessing=false;status('INWORLD AUDIO PLAYBACK ERROR');if(handsFree)startHandsFreeRecognition()}};
+  const pump=()=>{
+   if(!sourceBuffer||sourceBuffer.updating)return;
+   if(queue.length){try{sourceBuffer.appendBuffer(queue.shift())}catch(e){status('AUDIO STREAM BUFFER ERROR')}return}
+   if(streamFinished&&mediaSource?.readyState==='open'){try{mediaSource.endOfStream()}catch(e){}}
+  };
+  try{
+   const canStream=!!window.MediaSource&&MediaSource.isTypeSupported('audio/mpeg');
+   if(canStream){
+    mediaSource=new MediaSource();ttsMediaSource=mediaSource;ttsObjectUrl=URL.createObjectURL(mediaSource);audio.src=ttsObjectUrl;
+    await new Promise((resolve,reject)=>{mediaSource.addEventListener('sourceopen',resolve,{once:true});mediaSource.addEventListener('error',()=>reject(new Error('Browser could not open the MP3 stream.')),{once:true})});
+    sourceBuffer=mediaSource.addSourceBuffer('audio/mpeg');sourceBuffer.mode='sequence';
+    sourceBuffer.addEventListener('updateend',()=>{
+     if(!playStarted&&audio.buffered.length){playStarted=true;speaking=true;audio.play().catch(()=>{audio.controls=true;audio.style.display='block';status('AUTOPLAY BLOCKED · TAP PLAY IN THE AUDIO PLAYER')})}
+     pump();
+    });
+   }
+   const base=(cfg.url||'https://uyndcnvjsoepgrnzgqul.supabase.co').replace(/\/$/,'');
+   const key=cfg.key||'sb_publishable_OA29HWSmQUVCGJ9EW0LRJw_MvmKjafM';
+   const response=await fetch(base+'/functions/v1/phoenix-tts',{
+    method:'POST',signal:controller.signal,
+    headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+key,'x-phoenix-guest-id':PHOENIX_GUEST_ID},
+    body:JSON.stringify({text:String(text).slice(0,4000)})
+   });
+   if(!response.ok){
+    const payload=await response.json().catch(async()=>({message:(await response.text().catch(()=>''))}));
+    throw new Error(payload.message||payload.error||('Inworld TTS request failed ('+response.status+').'));
+   }
+   if((response.headers.get('content-type')||'').includes('application/json')){
+    const payload=await response.json().catch(()=>({}));throw new Error(payload.message||payload.error||'Inworld TTS is not configured.');
+   }
+   if(!response.body)throw new Error('This browser cannot read the Inworld audio stream.');
+   const reader=response.body.getReader();
+   while(true){
+    const {value,done}=await reader.read();if(done)break;
+    if(!value?.length)continue;
+    if(canStream){queue.push(value.slice());pump()}
+    else fallbackChunks.push(value.slice());
+   }
+   if(canStream){streamFinished=true;pump()}
+   else{
+    if(!fallbackChunks.length)throw new Error('Inworld returned an empty audio stream.');
+    const blob=new Blob(fallbackChunks,{type:'audio/mpeg'});ttsObjectUrl=URL.createObjectURL(blob);audio.src=ttsObjectUrl;
+    speaking=true;await audio.play();
+   }
+   if(canStream&&!audio.paused){speaking=true;status('PHOENIX IS SPEAKING · INWORLD HADES')}
+   else if(canStream&&!playStarted){status('INWORLD AUDIO RECEIVED · STARTING PLAYBACK')}
+  }catch(error){
+   if(controller.signal.aborted)return;
+   console.warn('PHOENIX Inworld TTS request failed:',String(error?.message||error).slice(0,240));
+   speaking=false;voiceProcessing=false;status('INWORLD TTS ERROR · '+(error?.message||'PLEASE RETRY').slice(0,150));
+   if(handsFree)startHandsFreeRecognition();
+  }
  }
  const originalSend=sendMessage;
  sendMessage=async function(){const before=messages.length,fromVoice=voicePending;voicePending=false;if(fromVoice)voiceProcessing=true;await originalSend();const last=messages[messages.length-1];if(messages.length>before&&last?.role==='assistant'&&!last.error){speak(last.content)}else if(fromVoice){voiceProcessing=false;status('NO SPOKEN RESPONSE · CHECK CHAT STATUS');if(handsFree)startHandsFreeRecognition()}};
  $v('send').onclick=sendMessage;
  $v('voiceMic').addEventListener('click',startOneShot);
  $v('voiceHandsfree').addEventListener('click',()=>{handsFree=!handsFree;if(handsFree){stopRecognition();voiceProcessing=false;status('HANDS-FREE STARTING · SAY “HEY PHOENIX”');startHandsFreeRecognition()}else{stopRecognition();voiceProcessing=false;status('HANDS-FREE MODE OFF')}update()});
- $v('voiceSpeaker').addEventListener('click',()=>{replyAudio=!replyAudio;if(!replyAudio){speechSynthesis?.cancel();speaking=false;status('SPOKEN REPLIES MUTED')}else status('SPOKEN REPLIES ENABLED');update()});
+ $v('voiceSpeaker').addEventListener('click',()=>{replyAudio=!replyAudio;if(!replyAudio){stopInworldSpeech();voiceProcessing=false;status('SPOKEN REPLIES MUTED')}else status('INWORLD HADES SPOKEN REPLIES ENABLED');update()});
  $v('voiceLanguage').addEventListener('change',()=>{const restart=handsFree;if(recognizer)stopRecognition();status('VOICE LANGUAGE · '+$v('voiceLanguage').selectedOptions[0].textContent);if(restart)startHandsFreeRecognition()});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&handsFree){stopRecognition();status('VOICE PAUSED · APP IN BACKGROUND')}else if(!document.hidden&&handsFree&&!voiceProcessing&&!speaking)startHandsFreeRecognition()});
- window.addEventListener('beforeunload',()=>{stopRecognition();speechSynthesis?.cancel()});update();
+ window.addEventListener('beforeunload',()=>{stopRecognition();stopInworldSpeech()});update();
 })();
 </script>
 </body></html>

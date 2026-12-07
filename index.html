@@ -84,7 +84,19 @@
 #searchImages,#generateImage{white-space:nowrap}
 @media(max-width:620px){.chat-actions{flex-wrap:wrap;justify-content:flex-end}.chat-actions .icon-btn{font-size:8px;padding:7px 8px}.phoenix-image-gallery{grid-template-columns:1fr 1fr}}
 
-</style></head>
+</style><style id="phoenix-compact-workspace">
+/* Compact left workspace rail: fit the square navigation tiles */
+.app{grid-template-columns:64px minmax(0,1fr)!important}
+.side{padding:14px 8px!important;align-items:center!important}
+.side .sectionlabel,.side .sidebottom{display:none!important}
+.side .nav{width:46px!important;height:46px!important;min-height:46px!important;align-self:center!important}
+@media(max-width:800px){
+ .app{grid-template-columns:58px minmax(0,1fr)!important}
+ .side{padding:12px 6px!important}
+ .side .nav{width:42px!important;height:42px!important;min-height:42px!important}
+}
+</style>
+</head>
 <body>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>

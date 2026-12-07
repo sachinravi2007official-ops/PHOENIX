@@ -248,7 +248,7 @@ if(renderer){const VERT='void main(){gl_Position=vec4(position.xy,0.,1.);}';cons
    if(streamFinished&&mediaSource?.readyState==='open'){try{mediaSource.endOfStream()}catch(e){}}
   };
   try{
-   const canStream=!!window.MediaSource&&MediaSource.isTypeSupported('audio/mpeg');
+   const canStream=false; // Buffer the complete Inworld MP3 before playback so replies are spoken continuously, not in fragmented stream segments.
    if(canStream){
     mediaSource=new MediaSource();ttsMediaSource=mediaSource;ttsObjectUrl=URL.createObjectURL(mediaSource);audio.src=ttsObjectUrl;
     await new Promise((resolve,reject)=>{mediaSource.addEventListener('sourceopen',resolve,{once:true});mediaSource.addEventListener('error',()=>reject(new Error('Browser could not open the MP3 stream.')),{once:true})});

@@ -137,7 +137,7 @@ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.03+7.1;a
 vec3 stars(vec3 d){vec3 c=vec3(0.);
 for(int L=0;L<3;L++){float fl=float(L);float s=38.+fl*56.;vec3 g=d*s,id=floor(g),f=fract(g);
 vec3 h=h33(id+fl*17.);
-if(h13(id+3.7+fl)>.72){float k=(1.0-smoothstep(0.0,.2,length(f-(.15+.7*h)));k*=k;
+if(h13(id+3.7+fl)>.72){float k=(1.0-smoothstep(0.0,.2,length(f-(.15+.7*h))));k*=k;
 vec3 col=mix(vec3(1.,.7,.45),vec3(.65,.8,1.),h13(id+9.1));c+=col*k*(.6+2.2*h.x*h.x)*(1.-.2*fl);}}
 return c;}
 vec3 sky(vec3 d){if(uStars<.5)return vec3(0.);

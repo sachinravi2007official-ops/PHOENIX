@@ -292,7 +292,7 @@ if(renderer){const VERT='void main(){gl_Position=vec4(position.xy,0.,1.);}';cons
   if(ttsAbortController){try{ttsAbortController.abort()}catch(e){}ttsAbortController=null}
   if(ttsAudio){try{ttsAudio.pause();ttsAudio.removeAttribute('src');ttsAudio.load();ttsAudio.remove()}catch(e){}ttsAudio=null}
   if(ttsObjectUrl){try{URL.revokeObjectURL(ttsObjectUrl)}catch(e){}ttsObjectUrl=null}
-  ttsMediaSource=null;speaking=false;setSphereMode('idle');
+  ttsMediaSource=null;speaking=false;setSphereMode('idle');if('speechSynthesis'in window){try{window.speechSynthesis.cancel()}catch(e){}}
  }
  async function speak(text){
   if(!replyAudio||!text){voiceProcessing=false;if(handsFree)startHandsFreeRecognition();return}
@@ -351,9 +351,24 @@ if(renderer){const VERT='void main(){gl_Position=vec4(position.xy,0.,1.);}';cons
    else if(canStream&&!playStarted){status('INWORLD AUDIO RECEIVED · STARTING PLAYBACK')}
   }catch(error){
    if(controller.signal.aborted)return;
-   console.warn('PHOENIX Inworld TTS request failed:',String(error?.message||error).slice(0,240));
-   speaking=false;setSphereMode('idle');voiceProcessing=false;status('INWORLD TTS ERROR · '+(error?.message||'PLEASE RETRY').slice(0,150));
-   if(handsFree)startHandsFreeRecognition();
+   console.warn('PHOENIX Inworld TTS request failed; using device speech fallback:',String(error?.message||error).slice(0,240));
+   if(ttsAudio){try{ttsAudio.remove()}catch(e){}ttsAudio=null}
+   if(ttsObjectUrl){try{URL.revokeObjectURL(ttsObjectUrl)}catch(e){}ttsObjectUrl=null}
+   ttsMediaSource=null;speaking=false;setSphereMode('idle');voiceProcessing=true;
+   try{
+    if(!('speechSynthesis'in window)||typeof SpeechSynthesisUtterance==='undefined')throw new Error('Device speech is not supported in this browser.');
+    const synth=window.speechSynthesis;synth.cancel();
+    const utterance=new SpeechSynthesisUtterance(String(text).slice(0,4000));
+    utterance.lang=$v('voiceLanguage')?.value||navigator.language||'en-IN';
+    utterance.onstart=()=>{speaking=true;setSphereMode('ai-speaking');status('PHOENIX IS SPEAKING · DEVICE VOICE')};
+    utterance.onend=()=>{speaking=false;setSphereMode('idle');finishVoice()};
+    utterance.onerror=()=>{speaking=false;setSphereMode('idle');voiceProcessing=false;status('DEVICE VOICE PLAYBACK FAILED · TAP SPEAKER TO RETRY');if(handsFree)startHandsFreeRecognition()};
+    status('INWORLD UNAVAILABLE · USING DEVICE VOICE');
+    synth.speak(utterance);
+   }catch(fallbackError){
+    voiceProcessing=false;status('VOICE ERROR · '+String(fallbackError?.message||'PLEASE RETRY').slice(0,130));
+    if(handsFree)startHandsFreeRecognition();
+   }
   }
  }
  const originalSend=sendMessage;

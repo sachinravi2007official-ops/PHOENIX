@@ -56,7 +56,10 @@ function bytesToBase64(bytes: Uint8Array): string {
 
 async function verifyImageRelevance(items: any[], query: string, isBlackHoleQuery: boolean): Promise<Set<string>> {
   const apiKey = Deno.env.get("GEMINI_API_KEY");
-  if (!apiKey) throw new Error("Visual image verification is not configured.");
+  if (!apiKey) {
+    console.warn("PHOENIX_IMAGE_VISUAL_CHECK_SKIPPED: GEMINI_API_KEY is not configured; using strict metadata relevance filtering.");
+    return new Set(items.slice(0, 12).map((item: any) => String(item?.id || "")).filter(Boolean));
+  }
 
   const fetchDiagnostics: Array<{id:string;attempts:number;outcome:string}> = [];
   const fetched = await Promise.all(items.slice(0, 12).map(async (item: any, index: number) => {
@@ -111,7 +114,7 @@ async function verifyImageRelevance(items: any[], query: string, isBlackHoleQuer
     parts.push({ inlineData: { mimeType: image.mimeType, data: image.data } });
   }
 
-  const model = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+  const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash";
   const response = await fetch(
     "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
     {
@@ -151,9 +154,6 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
 
   const authorization = req.headers.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) {
-    return json({ error: "AUTH_REQUIRED", message: "Sign in to PHOENIX AI first." }, 401);
-  }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") || (() => {
@@ -164,14 +164,13 @@ Deno.serve(async (req: Request) => {
     return json({ error: "SUPABASE_NOT_CONFIGURED" }, 503);
   }
 
+  const bearer = authorization?.startsWith("Bearer ") ? authorization : "Bearer " + publishableKey;
   const supabase = createClient(supabaseUrl, publishableKey, {
-    global: { headers: { Authorization: authorization } },
+    global: { headers: { Authorization: bearer } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
-  const { data: authData, error: authError } = await supabase.auth.getUser(authorization.slice(7));
-  if (authError || !authData.user) {
-    return json({ error: "INVALID_SESSION" }, 401);
-  }
+  const { data: authData, error: authError } = await supabase.auth.getUser(bearer.slice(7));
+  const userId = !authError && authData.user ? authData.user.id : null;
 
   let body: { prompt?: unknown; conversation_id?: unknown };
   try { body = await req.json(); }
@@ -348,7 +347,18 @@ Deno.serve(async (req: Request) => {
     return json({ reply: "No matching images found.", results: [] });
   }
 
-  const userId = authData.user.id;
+  // Public image search works without a separate PHOENIX AI login. Only signed-in
+  // users get cloud conversation persistence; guest results are returned directly.
+  if (!userId) {
+    return json({
+      reply: "Here are real images I found online for: " + searchQuery,
+      results,
+      total: Number(payload?.result_count || results.length),
+      provider: "Openverse",
+      guest: true
+    });
+  }
+
   let conversationId = typeof body.conversation_id === "string" ? body.conversation_id : null;
   if (conversationId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)) {
     conversationId = null;

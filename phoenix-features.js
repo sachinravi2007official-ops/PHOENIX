@@ -54,10 +54,10 @@ composer.addEventListener("drop",e=>{e.preventDefault();composer.classList.remov
   style.textContent=`
     .phoenix-buffer-indicator{display:none;align-items:center;gap:12px;margin:4px 20px 10px;padding:9px 13px;border:1px solid rgba(255,145,65,.22);border-radius:14px;background:linear-gradient(110deg,rgba(35,22,27,.82),rgba(13,26,48,.82));color:#c8def4;font:10px 'DM Mono',monospace;letter-spacing:1px}
     .phoenix-buffer-indicator.active{display:flex}
-    .phoenix-buffer-bird{width:72px;height:54px;object-fit:contain;filter:drop-shadow(0 0 9px rgba(255,118,42,.5));animation:phoenix-buffer-float 1.8s ease-in-out infinite}
+    .phoenix-buffer-bird{width:78px;height:58px;overflow:visible;filter:drop-shadow(0 0 9px rgba(255,118,42,.5));animation:phoenix-buffer-float 1.8s ease-in-out infinite}.phoenix-buffer-bird .wing-left{transform-origin:39px 28px;animation:phoenix-ai-flap-left .9s ease-in-out infinite alternate}.phoenix-buffer-bird .wing-right{transform-origin:39px 28px;animation:phoenix-ai-flap-right .9s ease-in-out infinite alternate}
     .phoenix-buffer-copy{display:flex;flex-direction:column;gap:4px}.phoenix-buffer-copy strong{color:#ffd19b;font:600 10px Inter,sans-serif;letter-spacing:1.2px}.phoenix-buffer-copy span{color:#8ca9c8;font-size:9px}
     .phoenix-buffer-dots:after{content:'…';animation:phoenix-buffer-dots 1.1s steps(4,end) infinite}
-    @keyframes phoenix-buffer-float{0%,100%{transform:translateY(2px) scale(.98)}50%{transform:translateY(-4px) scale(1.04)}}
+    @keyframes phoenix-buffer-float{0%,100%{transform:translateY(2px) scale(.98)}50%{transform:translateY(-4px) scale(1.04)}}@keyframes phoenix-ai-flap-left{from{transform:rotate(17deg)}to{transform:rotate(-24deg)}}@keyframes phoenix-ai-flap-right{from{transform:rotate(-17deg)}to{transform:rotate(24deg)}}
     @keyframes phoenix-buffer-dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%,100%{content:'...'}}
     @media(prefers-reduced-motion:reduce){.phoenix-buffer-bird,.phoenix-buffer-dots:after{animation:none}}
   `;
@@ -65,7 +65,7 @@ composer.addEventListener("drop",e=>{e.preventDefault();composer.classList.remov
   const indicator=document.createElement("div");
   indicator.className="phoenix-buffer-indicator";
   indicator.setAttribute("role","status");indicator.setAttribute("aria-live","polite");
-  indicator.innerHTML='<span class="phoenix-buffer-bird" aria-hidden="true">🔥🪽</span><span class="phoenix-buffer-copy"><strong>PHOENIX CORE</strong><span class="phoenix-buffer-message">Preparing your response</span></span>';
+  indicator.innerHTML='<svg class="phoenix-buffer-bird" viewBox="0 0 78 58" aria-hidden="true"><defs><linearGradient id="aiPhoenixFire" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9a0"/><stop offset=".45" stop-color="#ff8b32"/><stop offset="1" stop-color="#bd2c25"/></linearGradient></defs><g class="wing-left" fill="url(#aiPhoenixFire)" stroke="#ffb35a" stroke-width="1"><path d="M37 27C26 13 14 7 2 5c7 8 10 15 10 22-5-5-8-7-12-8 6 9 10 16 12 25 5-8 13-13 25-15z"/></g><g class="wing-right" fill="url(#aiPhoenixFire)" stroke="#ffb35a" stroke-width="1"><path d="M41 27C52 13 64 7 76 5c-7 8-10 15-10 22 5-5 8-7 12-8-6 9-10 16-12 25-5-8-13-13-25-15z"/></g><path d="M35 23c-4-8-3-14 2-21 1 6 4 9 6 12 3-5 4-8 3-12 8 9 7 16 1 22l-1 13h-9z" fill="url(#aiPhoenixFire)" stroke="#ffd080"/><path d="M35 35q-8 8-8 19 8-5 12-12 5 7 13 12-1-12-9-19" fill="url(#aiPhoenixFire)"/><path d="M36 27h7l-2 14h-4z" fill="#172033" stroke="#ffb45a"/></svg><span class="phoenix-buffer-copy"><strong>PHOENIX CORE</strong><span class="phoenix-buffer-message">Preparing your response</span></span>';
   const messages=document.getElementById("messages"),composer=chat.querySelector(".composer");
   if(composer) composer.insertAdjacentElement("beforebegin",indicator);
   const message=indicator.querySelector(".phoenix-buffer-message");

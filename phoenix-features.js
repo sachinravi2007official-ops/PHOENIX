@@ -44,3 +44,47 @@ composer.addEventListener("dragover",e=>{e.preventDefault();composer.classList.a
 composer.addEventListener("dragleave",()=>composer.classList.remove("dragover"));
 composer.addEventListener("drop",e=>{e.preventDefault();composer.classList.remove("dragover");const chosen=[...(e.dataTransfer?.files||[])];if(!chosen.length)return;pendingFiles.push(...chosen);attachment.hidden=false;attachment.textContent="Attached: "+pendingFiles.map(f=>f.name).join(", ");if(pendingFilePrompt){$("prompt").value=pendingFilePrompt;pendingFilePrompt=""}sayStatus("Files attached. Ask PHOENIX to analyze them.")});
 })();
+
+/* PHOENIX BUFFER SYSTEM · adaptive loading, nearby media warm-up and retry feedback */
+(() => {
+  "use strict";
+  const chat=document.querySelector("#page-chat .chat-layout");
+  if(!chat) return;
+  const style=document.createElement("style");
+  style.textContent=`
+    .phoenix-buffer-indicator{display:none;align-items:center;gap:12px;margin:4px 20px 10px;padding:9px 13px;border:1px solid rgba(255,145,65,.22);border-radius:14px;background:linear-gradient(110deg,rgba(35,22,27,.82),rgba(13,26,48,.82));color:#c8def4;font:10px 'DM Mono',monospace;letter-spacing:1px}
+    .phoenix-buffer-indicator.active{display:flex}
+    .phoenix-buffer-bird{width:72px;height:54px;object-fit:contain;filter:drop-shadow(0 0 9px rgba(255,118,42,.5));animation:phoenix-buffer-float 1.8s ease-in-out infinite}
+    .phoenix-buffer-copy{display:flex;flex-direction:column;gap:4px}.phoenix-buffer-copy strong{color:#ffd19b;font:600 10px Inter,sans-serif;letter-spacing:1.2px}.phoenix-buffer-copy span{color:#8ca9c8;font-size:9px}
+    .phoenix-buffer-dots:after{content:'…';animation:phoenix-buffer-dots 1.1s steps(4,end) infinite}
+    @keyframes phoenix-buffer-float{0%,100%{transform:translateY(2px) scale(.98)}50%{transform:translateY(-4px) scale(1.04)}}
+    @keyframes phoenix-buffer-dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%,100%{content:'...'}}
+    @media(prefers-reduced-motion:reduce){.phoenix-buffer-bird,.phoenix-buffer-dots:after{animation:none}}
+  `;
+  document.head.appendChild(style);
+  const indicator=document.createElement("div");
+  indicator.className="phoenix-buffer-indicator";
+  indicator.setAttribute("role","status");indicator.setAttribute("aria-live","polite");
+  indicator.innerHTML='<span class="phoenix-buffer-bird" aria-hidden="true">🔥🪽</span><span class="phoenix-buffer-copy"><strong>PHOENIX CORE</strong><span class="phoenix-buffer-message">Preparing your response</span></span>';
+  const messages=document.getElementById("messages"),composer=chat.querySelector(".composer");
+  if(composer) composer.insertAdjacentElement("beforebegin",indicator);
+  const message=indicator.querySelector(".phoenix-buffer-message");
+  const setBusy=(busy,label)=>{indicator.classList.toggle("active",busy);if(label)message.textContent=label;};
+  const send=document.getElementById("send"),prompt=document.getElementById("prompt");
+  if(send){new MutationObserver(()=>{if(send.disabled)setBusy(true,"Thinking · buffering your response");else setBusy(false)}).observe(send,{attributes:true,attributeFilter:["disabled"]});}
+  ["generateImage","searchImages"].forEach(id=>{const btn=document.getElementById(id);if(btn)new MutationObserver(()=>{if(btn.disabled)setBusy(true,id==="generateImage"?"Creating image · preparing visual output":"Finding images · loading previews");else if(!send?.disabled)setBusy(false)}).observe(btn,{attributes:true,attributeFilter:["disabled"]})});
+  if(messages){
+    const watch=new MutationObserver(()=>{const last=messages.lastElementChild;if(last&&last.classList.contains("message")&&last.classList.contains("assistant"))setBusy(false)});
+    watch.observe(messages,{childList:true,subtree:true});
+    const connection=navigator.connection||{};const saveData=!!connection.saveData||connection.effectiveType==="2g";
+    const seen=new WeakSet(),warm=node=>{
+      if(seen.has(node))return;seen.add(node);
+      if(node instanceof HTMLImageElement){node.decoding="async";node.loading="lazy";if(!saveData&&node.complete&&node.naturalWidth===0){const src=node.src;if(src)node.addEventListener("error",()=>{if(!node.dataset.phoenixRetry){node.dataset.phoenixRetry="1";setTimeout(()=>{node.src=src},900)}},{once:true})}}
+      if(node instanceof HTMLVideoElement){node.preload=saveData?"metadata":"auto";node.playsInline=true}
+    };
+    const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){warm(e.target);io.unobserve(e.target)}}),{rootMargin:saveData?"120px":"850px"});
+    const scan=root=>root.querySelectorAll("img,video").forEach(n=>io.observe(n));
+    scan(messages);new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n instanceof Element){if(n.matches("img,video"))io.observe(n);scan(n)}}))).observe(messages,{childList:true,subtree:true});
+  }
+  if(prompt&&send){prompt.addEventListener("keydown",()=>{if(prompt.value.trim())setBusy(true,"Sending securely · preparing PHOENIX response")},{capture:true});}
+})();

@@ -169,8 +169,13 @@ Deno.serve(async (req: Request) => {
     global: { headers: { Authorization: bearer } },
     auth: { persistSession: false, autoRefreshToken: false }
   });
-  const { data: authData, error: authError } = await supabase.auth.getUser(bearer.slice(7));
-  const userId = !authError && authData.user ? authData.user.id : null;
+  let userId: string | null = null;
+  try {
+    const { data: authData, error: authError } = await supabase.auth.getUser(bearer.slice(7));
+    if (!authError && authData.user) userId = authData.user.id;
+  } catch (error) {
+    console.warn("PHOENIX_IMAGE_GUEST_AUTH_CHECK", String(error).slice(0, 180));
+  }
 
   let body: { prompt?: unknown; conversation_id?: unknown };
   try { body = await req.json(); }
@@ -320,11 +325,9 @@ Deno.serve(async (req: Request) => {
         approved: selected.length
       }));
     } catch (error) {
-      console.error("PHOENIX_IMAGE_VISUAL_CHECK_FAILED", String(error).slice(0, 300));
-      return json({
-        error: "IMAGE_VERIFICATION_UNAVAILABLE",
-        message: "PHOENIX could not verify image relevance, so it will not show potentially unrelated pictures. Please retry."
-      }, 503);
+      // Keep the strict title/tag relevance filter as a fallback if the optional
+      // visual-verification provider is temporarily unavailable.
+      console.warn("PHOENIX_IMAGE_VISUAL_CHECK_FALLBACK", String(error).slice(0, 300));
     }
   }
 

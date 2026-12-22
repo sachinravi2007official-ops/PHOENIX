@@ -86,5 +86,5 @@ composer.addEventListener("drop",e=>{e.preventDefault();composer.classList.remov
     const scan=root=>root.querySelectorAll("img,video").forEach(n=>io.observe(n));
     scan(messages);new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n instanceof Element){if(n.matches("img,video"))io.observe(n);scan(n)}}))).observe(messages,{childList:true,subtree:true});
   }
-  if(prompt&&send){prompt.addEventListener("keydown",()=>{if(prompt.value.trim())setBusy(true,"Sending securely · preparing PHOENIX response")},{capture:true});}
+  if(send){send.addEventListener("click",()=>setBusy(true,"Sending securely · preparing PHOENIX response"),{capture:true})}
 })();
